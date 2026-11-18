@@ -79,7 +79,7 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
     5. A day-wise preparation plan for the candidate to follow in order to improve their skills and prepare for the interview effectively.`
 
     const response = await ai.interactions.create({
-        model: "gemini-3.8-flash",
+        model: "gemini-3.1-flash-lite",
         input: prompt,
         response_format: {
             type: 'text',
