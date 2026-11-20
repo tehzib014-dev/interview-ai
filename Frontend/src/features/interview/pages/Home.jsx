@@ -1,0 +1,94 @@
+import "../style/home.scss";
+
+const Home = () => {
+  return (
+    <main className="home">
+      <div className="home-content">
+        <header className="home-heading">
+          <p className="eyebrow">A clearer path to your next role</p>
+          <h1>
+            Create Your Custom <span>Interview Plan</span>
+          </h1>
+          <p className="home-subtitle">
+            Let AI analyze the job requirements and your unique profile to
+            <br className="desktop-break" /> build a winning strategy.
+          </p>
+        </header>
+
+        <section className="interview-card" aria-label="Interview plan details">
+          <div className="interview-input-group">
+            <div className="job-panel">
+              <div className="section-heading">
+                <label htmlFor="jobDescription">Target Job Description</label>
+                <span className="required-tag">Required</span>
+              </div>
+              <textarea
+                name="jobDescription"
+                id="jobDescription"
+                maxLength={5000}
+                placeholder={'Paste the full job description here...\ne.g. Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'}
+              />
+              <span className="character-count">0 / 5000 chars</span>
+            </div>
+
+            <div className="profile-panel">
+              <h2 className="section-heading profile-heading">
+                <span>Your Profile</span>
+              </h2>
+
+              <div className="input-group resume-group">
+                <div className="field-label-row">
+                  <label htmlFor="resume">Upload Resume</label>
+                  <span className="best-results-tag">Best results</span>
+                </div>
+                <label className="file-drop-zone" htmlFor="resume">
+                  <span className="upload-symbol" aria-hidden="true">↑</span>
+                  <span className="upload-title">Click to upload or drag &amp; drop</span>
+                  <span className="upload-note">PDF or DOCX (Max 5MB)</span>
+                </label>
+                <input
+                  hidden
+                  type="file"
+                  id="resume"
+                  name="resume"
+                  accept=".pdf,.doc,.docx"
+                />
+              </div>
+
+              <div className="or-divider"><span>OR</span></div>
+
+              <div className="input-group description-group">
+                <label htmlFor="selfDescription">Quick Self-Description</label>
+                <textarea
+                  id="selfDescription"
+                  name="selfDescription"
+                  placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
+                />
+              </div>
+
+              <p className="profile-hint">
+                <span aria-hidden="true">i</span>
+                <span>Either a <strong>Resume</strong> or <strong>Self Description</strong> is required to generate a personalized plan.</span>
+              </p>
+            </div>
+          </div>
+
+          <footer className="card-footer">
+            <p>AI-powered strategy generation <span>·</span> Approx. 30 sec</p>
+            <button className="button primary-button" type="button">
+              <span aria-hidden="true">✦</span> Generate My Interview Strategy
+            </button>
+          </footer>
+        </section>
+
+        <footer className="page-footer" aria-label="Legal links">
+          <a href="#privacy">Privacy Policy</a>
+          <a href="#terms">Terms of Service</a>
+          <a href="#help">Help Center</a>
+        </footer>
+      </div>
+    </main>
+  );
+};
+
+export default Home;
