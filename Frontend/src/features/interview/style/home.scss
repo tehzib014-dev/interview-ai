@@ -14,7 +14,7 @@
     background-color: #0c0f14;
 
     .home-content {
-        width: min(100%, 672px);
+        width: min(100%, 920px);
         margin: auto;
     }
 
@@ -284,6 +284,67 @@
         }
     }
 
+    .recent-reports {
+        margin-top: 2rem;
+
+        h2 {
+            margin-bottom: 0.75rem;
+            color: #f0f2f6;
+            font-size: 1.15rem;
+            font-weight: 750;
+            line-height: 1.3;
+        }
+    }
+
+    .reports-list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .report-item {
+        min-width: 0;
+        min-height: 7rem;
+        border: 1px solid var(--line);
+        border-radius: 0.4rem;
+        padding: 0.9rem 1rem;
+        background: var(--surface);
+        cursor: pointer;
+        transition: border-color 160ms ease, background-color 160ms ease;
+
+        &:hover {
+            border-color: #454b59;
+            background: #191f28;
+        }
+
+        h3 {
+            margin: 0 0 0.4rem;
+            color: #e8ebf1;
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .report-meta {
+            margin: 0;
+            color: #f0f1f4;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        .match-score {
+            margin: 0.35rem 0 0;
+            color: #ff3b82;
+            font-size: 0.72rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+    }
+
     .page-footer {
         display: flex;
         justify-content: center;
@@ -330,6 +391,10 @@
         .profile-panel {
             gap: 0.65rem;
         }
+
+        .reports-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
     }
 
     @media (max-width: 420px) {
@@ -349,6 +414,10 @@
 
         .page-footer {
             gap: 0.85rem;
+        }
+
+        .reports-list {
+            grid-template-columns: 1fr;
         }
     }
 }

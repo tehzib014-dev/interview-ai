@@ -1,6 +1,42 @@
 import "../style/home.scss";
+import {useInterview} from "../hook/useInterview.js"
+import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router";
 
 const Home = () => {
+
+  const {loading, generateReport, reports, getReports} = useInterview();
+  const [jobDescription, setJobDescription] = useState("");
+  const [selfDescription, setSelfDescription] = useState("");
+  const resumeInputRef = useRef()
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    getReports();
+  }, [getReports]);
+
+  const handleGenerateReport = async () => {
+    const resumeFile = resumeInputRef.current.files[0];
+    const response = await generateReport({jobDescription,selfDescription,resumeFile});
+
+    if (!response?._id) {
+      console.error("Interview report was not returned");
+      return;
+    }
+
+    navigate(`/interview/${response._id}`)
+  }
+ 
+
+  if (loading) {
+     return (
+      <main className="loading-screen">
+        <h1>Loading your interview plan...</h1>
+      </main>
+     )
+  }
+
   return (
     <main className="home">
       <div className="home-content">
@@ -23,6 +59,7 @@ const Home = () => {
                 <span className="required-tag">Required</span>
               </div>
               <textarea
+                onChange={(e) => setJobDescription(e.target.value)}
                 name="jobDescription"
                 id="jobDescription"
                 maxLength={5000}
@@ -47,11 +84,12 @@ const Home = () => {
                   <span className="upload-note">PDF or DOCX (Max 5MB)</span>
                 </label>
                 <input
+                  ref={resumeInputRef}
                   hidden
                   type="file"
                   id="resume"
                   name="resume"
-                  accept=".pdf,.doc,.docx"
+                  accept=".pdf"
                 />
               </div>
 
@@ -60,6 +98,7 @@ const Home = () => {
               <div className="input-group description-group">
                 <label htmlFor="selfDescription">Quick Self-Description</label>
                 <textarea
+                  onChange={(e) => setSelfDescription(e.target.value)}
                   id="selfDescription"
                   name="selfDescription"
                   placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
@@ -73,13 +112,32 @@ const Home = () => {
             </div>
           </div>
 
+
           <footer className="card-footer">
             <p>AI-powered strategy generation <span>·</span> Approx. 30 sec</p>
-            <button className="button primary-button" type="button">
+            <button
+                onClick={handleGenerateReport}
+                className="button primary-button" type="button">
               <span aria-hidden="true">✦</span> Generate My Interview Strategy
             </button>
           </footer>
         </section>
+        
+          {/* Recent Reports List */}
+          {reports.length > 0 && (
+              <section className="recent-reports">
+                <h2>My Recent Interview Plans</h2>
+                <ul className="reports-list">
+                  {reports.map(report =>(
+                    <li key={report._id} className="report-item" onClick={() => navigate(`/interview/${report._id}`)}>
+                      <h3> {report.title || 'Untitled Position'} </h3>
+                      <p className="report-meta">Generated on {new Date(report.createdAt).toLocaleDateString()} </p>
+                      <p className="match-score">Match Score: {report.matchScore}%</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+          )}
 
         <footer className="page-footer" aria-label="Legal links">
           <a href="#privacy">Privacy Policy</a>
