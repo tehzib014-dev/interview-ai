@@ -1,7 +1,22 @@
 const userModel = require('../models/user.model');
 const blacklistTokenModel = require('../models/blacklist.model');
 const bcrypt = require('bcryptjs');
-const jwt = require("jsonwebtoken");
+const { registerSchema, loginSchema } = require("../validation/auth.validation");
+const {
+    createAuthToken,
+    getAuthCookieOptions,
+    getAuthCookieClearOptions
+} = require("../utils/authToken");
+
+function sendValidationError(res, validationResult) {
+    return res.status(400).json({
+        message: "Validation failed",
+        errors: validationResult.error.issues.map((issue) => ({
+            field: issue.path[0] ?? "body",
+            message: issue.message
+        }))
+    });
+}
 
 /**
  * @name registerUserController
@@ -9,13 +24,13 @@ const jwt = require("jsonwebtoken");
  * @access Public
  */
 async function registerUserController(req, res) {
-    const {username, email, password} = req.body;
+    const validationResult = registerSchema.safeParse(req.body);
 
-    if(!username || !email || !password){
-        return res.status(400).json({
-            message: "Please provide username, email and password"
-        })
+    if (!validationResult.success) {
+        return sendValidationError(res, validationResult);
     }
+
+    const { username, email, password } = validationResult.data;
 
     const ifUserAlreadyExist = await userModel.findOne({
         $or: [{username},{email}]
@@ -36,13 +51,9 @@ async function registerUserController(req, res) {
         password : hash
     })
 
-    const token = jwt.sign(
-        {id: user._id, username: user.username},
-        process.env.JWT_SECRET,
-        {expiresIn: "1d"}
-    )
+    const token = createAuthToken(user._id);
 
-    res.cookie("token", token);
+    res.cookie("token", token, getAuthCookieOptions());
 
     res.status(201).json({
         message: "User registered successfully",
@@ -62,7 +73,13 @@ async function registerUserController(req, res) {
  */
 async function loginUserController(req, res) {
 
-    const {email, password} = req.body;
+    const validationResult = loginSchema.safeParse(req.body);
+
+    if (!validationResult.success) {
+        return sendValidationError(res, validationResult);
+    }
+
+    const { email, password } = validationResult.data;
 
     const user = await userModel.findOne({email});
 
@@ -80,13 +97,9 @@ async function loginUserController(req, res) {
         })
     }
 
-    const token = jwt.sign(
-        {id: user._id, username: user.username},
-        process.env.JWT_SECRET,
-        {expiresIn: "1d"}
-    )
+    const token = createAuthToken(user._id);
 
-    res.cookie("token", token);
+    res.cookie("token", token, getAuthCookieOptions());
 
     res.status(200).json({
         message: "User LoggedIn successfully",
@@ -103,18 +116,25 @@ async function loginUserController(req, res) {
 
 /**
  * @name logoutUserController
- * @description Logout a user, clears the token cookie
- * @access Public
+ * @description Revoke the active token and clear the authentication cookie
+ * @access Private
  */
 
 async function logoutUserController(req, res) {
-    const token = req.cookies.token;
-
-    if(token){
-        await blacklistTokenModel.create({token});
+    try {
+        await blacklistTokenModel.create({
+            tokenHash: req.authTokenHash,
+            expiresAt: req.authTokenExpiresAt
+        });
+    } catch (error) {
+        if (error.code !== 11000) {
+            return res.status(500).json({
+                message: "Unable to log out."
+            });
+        }
     }
 
-    res.clearCookie("token");
+    res.clearCookie("token", getAuthCookieClearOptions());
 
     res.status(200).json({
         message: "User logged out successfully"

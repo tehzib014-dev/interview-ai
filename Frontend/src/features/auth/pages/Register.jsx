@@ -4,7 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 
 const Register = () => {
   const navigate = useNavigate();
-  const { handleRegister, loading } = useAuth();
+  const { handleRegister, loading, error } = useAuth();
 
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -12,8 +12,8 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await handleRegister({ username, email, password });
-    navigate("/");
+    const data = await handleRegister({ username, email, password });
+    if (data) navigate("/");
   };
 
   if (loading) {
@@ -39,6 +39,10 @@ const Register = () => {
                 id="username"
                 name="username"
                 placeholder="Enter username"
+                autoComplete="username"
+                minLength={3}
+                maxLength={30}
+                required
               />
             </div>
             <div className="input-group">
@@ -49,6 +53,8 @@ const Register = () => {
                 id="email"
                 name="email"
                 placeholder="Enter email address"
+                autoComplete="email"
+                required
               />
             </div>
             <div className="input-group">
@@ -59,10 +65,17 @@ const Register = () => {
                 id="password"
                 name="password"
                 placeholder="Enter password"
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                required
               />
             </div>
-            <button className="button primary-button">Register</button>
+            <button className="button primary-button" type="submit" disabled={loading}>
+              {loading ? "Creating account..." : "Register"}
+            </button>
           </form>
+          {error && <p role="alert">{error}</p>}
 
           <p>
             Already have an account? <Link to={"/login"}>Login</Link>

@@ -2,10 +2,11 @@ import "../style/home.scss";
 import {useInterview} from "../hook/useInterview.js"
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
+import LogoutButton from "../../auth/components/LogoutButton";
 
 const Home = () => {
 
-  const {loading, generateReport, reports, getReports} = useInterview();
+  const {loading, error, generateReport, reports, getReports} = useInterview();
   const [jobDescription, setJobDescription] = useState("");
   const [selfDescription, setSelfDescription] = useState("");
   const resumeInputRef = useRef()
@@ -41,6 +42,9 @@ const Home = () => {
     <main className="home">
       <div className="home-content">
         <header className="home-heading">
+          <div className="home-header-actions">
+            <LogoutButton />
+          </div>
           <p className="eyebrow">A clearer path to your next role</p>
           <h1>
             Create Your Custom <span>Interview Plan</span>
@@ -52,6 +56,7 @@ const Home = () => {
         </header>
 
         <section className="interview-card" aria-label="Interview plan details">
+          {error && <p role="alert">{error}</p>}
           <div className="interview-input-group">
             <div className="job-panel">
               <div className="section-heading">
@@ -59,13 +64,15 @@ const Home = () => {
                 <span className="required-tag">Required</span>
               </div>
               <textarea
+                value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
                 name="jobDescription"
                 id="jobDescription"
                 maxLength={5000}
+                required
                 placeholder={'Paste the full job description here...\ne.g. Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'}
               />
-              <span className="character-count">0 / 5000 chars</span>
+              <span className="character-count" aria-live="polite">{jobDescription.length} / 5000 chars</span>
             </div>
 
             <div className="profile-panel">
@@ -81,7 +88,7 @@ const Home = () => {
                 <label className="file-drop-zone" htmlFor="resume">
                   <span className="upload-symbol" aria-hidden="true">↑</span>
                   <span className="upload-title">Click to upload or drag &amp; drop</span>
-                  <span className="upload-note">PDF or DOCX (Max 5MB)</span>
+                  <span className="upload-note">PDF (Max 3MB)</span>
                 </label>
                 <input
                   ref={resumeInputRef}
@@ -89,7 +96,7 @@ const Home = () => {
                   type="file"
                   id="resume"
                   name="resume"
-                  accept=".pdf"
+                  accept=".pdf,application/pdf"
                 />
               </div>
 
@@ -98,9 +105,11 @@ const Home = () => {
               <div className="input-group description-group">
                 <label htmlFor="selfDescription">Quick Self-Description</label>
                 <textarea
+                  value={selfDescription}
                   onChange={(e) => setSelfDescription(e.target.value)}
                   id="selfDescription"
                   name="selfDescription"
+                  maxLength={5000}
                   placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
                 />
               </div>
@@ -117,8 +126,10 @@ const Home = () => {
             <p>AI-powered strategy generation <span>·</span> Approx. 30 sec</p>
             <button
                 onClick={handleGenerateReport}
-                className="button primary-button" type="button">
-              <span aria-hidden="true">✦</span> Generate My Interview Strategy
+                className="button primary-button" type="button"
+                disabled={loading}>
+              <span aria-hidden="true">✦</span>
+              {loading ? "Generating strategy..." : "Generate My Interview Strategy"}
             </button>
           </footer>
         </section>
@@ -139,10 +150,8 @@ const Home = () => {
               </section>
           )}
 
-        <footer className="page-footer" aria-label="Legal links">
-          <a href="#privacy">Privacy Policy</a>
-          <a href="#terms">Terms of Service</a>
-          <a href="#help">Help Center</a>
+        <footer className="page-footer" aria-label="Application footer">
+          <span>Interview preparation workspace</span>
         </footer>
       </div>
     </main>

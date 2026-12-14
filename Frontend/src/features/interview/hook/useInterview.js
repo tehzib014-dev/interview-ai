@@ -4,8 +4,9 @@ import {
   getAllInterviewReports,
   generateResumePdf
 } from "../services/interview.api";
-import { useCallback, useContext } from "react";
-import { InterviewContext } from "../interview.context";
+import { useCallback, useContext, useState } from "react";
+import { InterviewContext } from "../interview.context.js";
+import { getApiErrorMessage } from "../../apiError";
 
 
 export const useInterview = () => {
@@ -17,6 +18,7 @@ export const useInterview = () => {
 
   const { loading, setLoading, report, setReport, reports, setReports } =
     context;
+  const [error, setError] = useState("");
 
   const generateReport = async ({
     jobDescription,
@@ -24,6 +26,7 @@ export const useInterview = () => {
     resumeFile,
   }) => {
     setLoading(true);
+    setError("");
     let response = null;
     try {
       response = await generateInterviewReport({
@@ -32,56 +35,58 @@ export const useInterview = () => {
         resumeFile,
       });
       setReport(response.interviewReport);
-    } catch (error) {
-      console.log(error);
+    } catch (requestError) {
+      setError(await getApiErrorMessage(requestError, "Unable to generate your interview plan."));
     } finally {
       setLoading(false);
     }
 
-    return response.interviewReport;
+    return response?.interviewReport ?? null;
   };
 
-  const getReportById = async (interviewId) => {
+  const getReportById = useCallback(async (interviewId) => {
     setLoading(true);
+    setError("");
     let response = null;
     try {
       response = await getInterviewReportById(interviewId);
       setReport(response.interviewReport);
-    } catch (error) {
-      console.log(error);
+    } catch (requestError) {
+      setError(await getApiErrorMessage(requestError, "Unable to load this report."));
     } finally {
       setLoading(false);
     }
-    return response.interviewReport;
-  };
+    return response?.interviewReport ?? null;
+  }, [setLoading, setReport]);
 
   const getReports = useCallback(async () => {
     setLoading(true);
+    setError("");
     let response = null;
     try {
       response = await getAllInterviewReports();
       setReports(response.interviewReports);
-    } catch (error) {
-      console.log(error);
+    } catch (requestError) {
+      setError(await getApiErrorMessage(requestError, "Unable to load your reports."));
     } finally {
       setLoading(false);
     }
-    return response.interviewReports;
+    return response?.interviewReports ?? [];
   }, [setLoading, setReports]);
 
   const getResumePdf = async (interviewReportId) => {
     setLoading(true);
-    let response = null;
+    setError("");
     try {
-      response = await generateResumePdf({interviewReportId});
+      const response = await generateResumePdf({interviewReportId});
       const url = window.URL.createObjectURL(new Blob([response], { type: "application/pdf"}));
       const link = document.createElement("a");
       link.href = url;
       link.setAttribute("download", `resume_${interviewReportId}.pdf`)
       document.body.appendChild(link)
       link.click()
-    } catch (error) {
-      console.log(error)
+    } catch (requestError) {
+      setError(await getApiErrorMessage(requestError, "Unable to generate the PDF."));
     } finally {
       setLoading(false)
     }
@@ -89,6 +94,7 @@ export const useInterview = () => {
 
   return {
     loading,
+    error,
     report,
     reports,
     generateReport,

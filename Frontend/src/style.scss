@@ -20,8 +20,21 @@ body {
     min-height: 100vh;
 }
 
-
 .highlight {
     color: #d20d3b;
+}
+
+.logout-control {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+
+    .logout-error {
+        max-width: 14rem;
+        color: #ff8cab;
+        font-size: 0.75rem;
+        text-align: right;
+    }
 }
 

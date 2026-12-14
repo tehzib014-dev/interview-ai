@@ -19,8 +19,15 @@
     }
 
     .home-heading {
+        position: relative;
         margin-bottom: 1.5rem;
         text-align: center;
+
+        .home-header-actions {
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
 
         .eyebrow {
             margin-bottom: 0.55rem;

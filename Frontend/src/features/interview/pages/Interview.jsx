@@ -2,6 +2,7 @@ import "../style/interview.scss";
 import { useInterview } from "../hook/useInterview";
 import { useParams } from "react-router";
 import { useEffect } from "react";
+import LogoutButton from "../../auth/components/LogoutButton";
 
 const QuestionList = ({ questions, label, openAll = false }) => (
   <div className="question-list">
@@ -24,20 +25,19 @@ const QuestionList = ({ questions, label, openAll = false }) => (
 
 const Interview = () => {
 
-  const {report, getReportById, loading, getResumePdf } = useInterview();
+  const {report, getReportById, loading, error, getResumePdf } = useInterview();
   const { interviewId } = useParams();
 
   useEffect(() => {
     if (interviewId) {
       getReportById(interviewId);
     }
-
-  }, [interviewId]);
+  }, [interviewId, getReportById]);
 
   if (loading || !report) {
     return (
       <main className="loading-screen">
-        <h1>Loading your interview plan...</h1>
+        {error ? <p role="alert">{error}</p> : <h1>Loading your interview plan...</h1>}
       </main>
     )
   }
@@ -52,9 +52,12 @@ const Interview = () => {
           <a href="#behavioral-questions"><span className="nav-icon" aria-hidden="true">□</span>Behavioral Questions</a>
           <a href="#roadmap"><span className="nav-icon" aria-hidden="true">↗</span>Road Map</a>
           </div>
+          <div className="report-actions">
           <button
             onClick={() => {getResumePdf(interviewId)}}
             className="button primary-button"
+            type="button"
+            disabled={loading}
             style={{
               display: "flex",
               width: "min(100%, 14rem)",
@@ -75,6 +78,9 @@ const Interview = () => {
               </svg>
             <span>Download Resume</span>
           </button>
+          <LogoutButton />
+          </div>
+          {error && <p role="alert">{error}</p>}
         </nav>
       </aside>
 

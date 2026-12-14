@@ -617,7 +617,7 @@
 
 	.report-nav {
 		flex: 1;
-		justify-content: space-between;
+		justify-content: flex-start;
 		margin-top: 10px;
 
 		.nav-content {
@@ -650,6 +650,22 @@
 			line-height: 1.35;
 			text-align: center;
 		}
+	}
+
+	.report-actions {
+		display: grid;
+		gap: 0.6rem;
+		width: 100%;
+		margin-top: auto;
+	}
+
+	.logout-control {
+		align-items: stretch;
+	}
+
+	.logout-control .logout-error {
+		max-width: none;
+		text-align: left;
 	}
 
 	.nav-icon {
@@ -922,6 +938,20 @@
 			.button { flex: 0 0 auto; }
 		}
 
+		.report-actions {
+			display: flex;
+			width: auto;
+			flex: 0 0 auto;
+			gap: 0.4rem;
+			margin: 0 0 0 auto;
+		}
+
+		.report-actions > .button,
+		.report-actions .logout-control > .button {
+			width: auto;
+			min-width: 7rem;
+		}
+
 		.interview-main {
 			width: 100%;
 			max-height: none;
@@ -980,6 +1010,22 @@
 			}
 
 			.button { flex: 0 0 auto; }
+		}
+
+		.report-actions {
+			display: flex;
+			width: 100%;
+			gap: 0.5rem;
+			margin-top: 0;
+		}
+
+		.report-actions > .button,
+		.report-actions .logout-control {
+			flex: 1 1 0;
+		}
+
+		.report-actions .logout-control > .button {
+			width: 100%;
 		}
 
 		.section-title-row {

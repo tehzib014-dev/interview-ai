@@ -11,6 +11,27 @@ node_modules
 dist
 dist-ssr
 *.local
+coverage/
+.nyc_output/
+.vite/
+*.tsbuildinfo
+test-results/
+playwright-report/
+playwright/.cache/
+test-output/
+junit.xml
+*.lcov
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Temporary and runtime files
+tmp/
+*.pid
+.DS_Store
+Thumbs.db
 
 # Editor directories and files
 .vscode/*

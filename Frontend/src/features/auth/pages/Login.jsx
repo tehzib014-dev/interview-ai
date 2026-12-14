@@ -5,15 +5,15 @@ import { useAuth } from '../hooks/useAuth';
 
 const Login = () => {
 
-    const {loading, handleLogin} = useAuth();
+    const {loading, error, handleLogin} = useAuth();
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await handleLogin({email,password})
-        navigate("/")
+        const data = await handleLogin({email,password})
+        if (data) navigate("/")
     }
 
     if (loading) {
@@ -32,16 +32,21 @@ const Login = () => {
                     <label htmlFor="email">Email</label>
                     <input
                     onChange={(e) => setEmail(e.target.value)}
-                     type="email" id="email" name="email" placeholder="Enter email address" />
+                     type="email" id="email" name="email" placeholder="Enter email address"
+                     autoComplete="email" required />
                 </div>
                 <div className="input-group">
                     <label htmlFor="password">Password</label>
                     <input
                     onChange={(e) => setPassword(e.target.value)}
-                     type="password" id="password" name="password" placeholder="Enter password" />
+                     type="password" id="password" name="password" placeholder="Enter password"
+                     autoComplete="current-password" required />
                 </div>
-                <button className="button primary-button">Login</button>
+                <button className="button primary-button" type="submit" disabled={loading}>
+                  {loading ? "Logging in..." : "Login"}
+                </button>
             </form>
+              {error && <p role="alert">{error}</p>}
             
             <p>Don't have an account? <Link to={"/register"}>Register</Link></p>
         </div>
